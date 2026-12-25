@@ -183,6 +183,58 @@ input[type=checkbox]{accent-color:var(--green);width:1rem;height:1rem;margin:.2r
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.top,.hero,.controls,.date-bar,.footer,.photo,.back{display:none}body{background:#fff}.frame{width:100%}.day,.guide{break-inside:avoid}}
 
+/* The daily view keeps the schedule visible and the instructions one tap away. */
+.hero{min-height:clamp(390px,62vh,690px)}
+.hero-inner{padding-block:4rem 4.5rem}
+.days{max-width:none}
+.day{position:relative}
+.day-title{border:0;margin-bottom:0;padding-bottom:1rem}
+.day-title h3{max-width:28ch}
+.day-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:0 0 1rem}
+.day-photo{position:relative;border-radius:.65rem;overflow:hidden;height:clamp(142px,21vw,225px);background:#385d4c}
+.day-photo:first-child{grid-column:1/-1;height:clamp(216px,42vw,390px)}
+.day-photo img{object-position:center}
+.day-photo figcaption{right:.48rem;bottom:.45rem;font-size:.65rem}
+.day-actions,.day-nav{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.day-actions{margin:.65rem 0}
+.day-actions .day-progress{margin:0 auto 0 0}
+.day-nav{justify-content:space-between;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line)}
+.day-nav a,.day-actions button{min-height:38px;display:inline-flex;align-items:center}
+.day .timeline{display:grid;gap:.55rem;margin:.65rem 0 1rem}
+.day .timeline>li{display:block;padding:0;border:0}
+.slot{border:1px solid var(--line);border-radius:.65rem;background:#fff}
+.slot[open]{border-color:#a0b9a7}
+.slot summary{display:grid;grid-template-columns:minmax(7rem,9rem) minmax(0,1fr) auto auto;gap:.6rem;align-items:center;list-style:none;min-height:56px;padding:.7rem .8rem}
+.slot summary::-webkit-details-marker{display:none}
+.slot summary::after{content:"";display:block;width:.5rem;height:.5rem;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg);margin:.1rem .2rem .35rem}
+.slot[open] summary::after{transform:rotate(225deg);margin-block:.35rem .1rem}
+.slot-title{font-size:1rem;line-height:1.28;color:var(--ink)}
+.slot-count{color:var(--muted);font-size:.74rem;min-width:2.1em;text-align:right;font-variant-numeric:tabular-nums}
+.slot-done{background:#f0f6ed;border-color:#aac0a9}
+.slot-done .slot-count{color:var(--green);font-weight:750}
+.slot .activity{border-top:1px solid var(--line);padding:.8rem}
+.slot .steps{gap:.6rem}
+.slot .steps li{min-height:32px;grid-template-columns:1.5rem minmax(0,1fr)}
+.slot .steps li input{width:1.22rem;height:1.22rem;margin-top:.22rem}
+.step-copy,.activity .steps>li>span{max-width:78ch}
+.step-links{margin-top:.35rem}
+.notes-list{padding-left:1.1rem;margin:.65rem 0 1rem}
+.notes-list>li+li{margin-top:.35rem}
+@media(max-width:690px){
+ .hero{min-height:365px}
+ .hero-inner{padding-block:3rem 3.8rem}
+ .day-title{padding-bottom:.75rem}
+ .day-photo:first-child{height:clamp(190px,54vw,285px)}
+ .day-photo:not(:first-child){height:120px}
+ .day-photo:not(:first-child) figcaption{font-size:.57rem}
+ .slot summary{grid-template-columns:minmax(0,1fr) auto auto;gap:.25rem .55rem;padding:.7rem}
+ .slot summary .time{grid-column:1/-1;grid-row:1}
+ .slot-title{grid-column:1;font-size:.94rem}
+ .slot .activity{padding:.65rem}
+ .day-actions{gap:.35rem}
+ .day-actions .day-progress{flex-basis:100%;margin-bottom:.12rem}
+}
+
 .account-gate{background:radial-gradient(ellipse at 90% 20%,#536e58,#193d2f 62%,#142e25);color:white;min-height:calc(100svh - 65px);display:grid;align-items:center;padding:4rem 0}
 .account-gate h1{font-size:clamp(3.75rem,12vw,8.5rem);margin:.45rem 0 .7rem}
 .account-gate .eyebrow{color:#f1d6a4}
@@ -196,3 +248,5 @@ input[type=checkbox]{accent-color:var(--green);width:1rem;height:1rem;margin:.2r
 .manage input{width:min(100%,24rem);display:block;margin:.7rem 0}
 .manage p{margin-top:.45rem}
 @media(max-width:690px){.top-inner:has(#sign-out:not([hidden])){display:grid;grid-template-columns:1fr auto}.top-inner nav{grid-row:2;grid-column:1/-1}.account-gate{min-height:calc(100svh - 66px)}}
+
+.account-gate{background:linear-gradient(90deg,#142e25f0,#142e2580),url("./assets/seceda.jpg") center 46%/cover #193d2f}
