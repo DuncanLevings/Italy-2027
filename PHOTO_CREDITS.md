@@ -5,7 +5,7 @@ These Creative Commons photographs are resized for the web. Source files and lic
 - [The Odle peaks from Seceda](https://commons.wikimedia.org/wiki/File:Odles_as_seen_from_Seceda.JPG) by Wolfgang Moroder. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0).
 - [Lake Como from Colico’s waterfront](https://commons.wikimedia.org/wiki/File:Il_lago_dalla_piazza_di_colico.jpg) by Florixc. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0).
 - [Varenna from the ferry](https://commons.wikimedia.org/wiki/File:Varenna_dal_battello.jpg) by Davide Facchetti. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
-- [Orrido di Bellano](https://commons.wikimedia.org/wiki/File:Bellano_-_Orrido_di_Bellano.jpg) by Polloscheggia. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
+- [Orrido di Bellano](https://commons.wikimedia.org/wiki/File:Orrido_di_Bellano5.jpg) by Francescogb. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0).
 - [Bellagio from the ferry](https://commons.wikimedia.org/wiki/File:Bellagio_and_Lake_Como_from_Menaggio-Varenna_ferry.jpg) by Daniel Case. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0).
 - [Lake Como from Menaggio](https://commons.wikimedia.org/wiki/File:Menaggio_Vista_sul_Lago_di_Como_01.jpg) by Zairon. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
 - [Piazza del Duomo, Milan](https://commons.wikimedia.org/wiki/File:Duomo_di_Milano_%28Milan_Cathedral%29.jpg) by Sarah Samoraj. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0).
@@ -19,4 +19,4 @@ These Creative Commons photographs are resized for the web. Source files and lic
 - [The Pantheon and Piazza della Rotonda](https://commons.wikimedia.org/wiki/File:Rome_Pantheon_facade_and_Piazza_della_Rotonda.jpg) by Nicholas Hartmann. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
 - [The Colosseum at night](https://commons.wikimedia.org/wiki/File:Rome_colosseum_at_night.jpg) by Alexander Popkov (engineerontour.com). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
 - [The north colonnade at St. Peter’s Square](https://commons.wikimedia.org/wiki/File:St._Peter%27s_Square_-_north_colonnade.jpg) by MrPanyGoff (Plamen Agov). [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).
-- [Toronto Pearson Terminal 1](https://commons.wikimedia.org/wiki/File:TorontoPearsonInternationalAirportTerminal1.jpg) by Raysonho @ Open Grid Scheduler / Grid Engine. [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en).
+- [Toronto Pearson Terminal 1](https://commons.wikimedia.org/wiki/File:TorontoPearsonInternationalAirportTerminal1.jpg) by Raysonho @ Open Grid Scheduler / Grid Engine. [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en).
