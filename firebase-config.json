@@ -1,3 +1,12 @@
 {
-  "firebase": null
+  "firebase": {
+    "projectId": "italy-roadbook-2027-8c4e",
+    "appId": "1:824278454843:web:3f8e9bc82f06cc317ec21e",
+    "storageBucket": "italy-roadbook-2027-8c4e.firebasestorage.app",
+    "apiKey": "AIzaSyCQDIOkuGe9CYaUqPtQLOrLz-WagWZ6968",
+    "authDomain": "italy-roadbook-2027-8c4e.firebaseapp.com",
+    "messagingSenderId": "824278454843",
+    "projectNumber": "824278454843",
+    "version": "2"
+  }
 }
