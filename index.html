@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://accounts.google.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <link rel="stylesheet" href="./style.css">
+  <title>Italy 2027</title>
+</head>
+<body>
+  <a class="skip" href="#app">Skip to the guide</a>
+  <header class="top">
+    <div class="frame top-inner">
+      <a class="brand" href="#app"><span class="flag" aria-hidden="true"></span>Italy 2027</a>
+      <nav id="trip-nav" aria-label="Trip sections" hidden>
+        <a href="#days">Itinerary</a><a href="#stays">Stays</a><a href="#maps">Maps</a><a href="#booking">Bookings</a><a href="#budget">Budget</a>
+      </nav>
+      <button id="sign-out" type="button" class="account-button" hidden>Sign out</button>
+    </div>
+  </header>
+  <main id="app" tabindex="-1">
+    <section id="gate" class="account-gate">
+      <div class="frame">
+        <p class="eyebrow">Private travel guide</p>
+        <h1>Italy 2027</h1>
+        <p class="gate-note">Use the approved Google account to open the trip.</p>
+        <button id="sign-in" type="button" class="button primary" disabled>Continue with Google</button>
+        <button id="retry" type="button" class="button ghost" hidden>Try again</button>
+        <p id="account-status" role="status" aria-live="polite">Connecting to sign-in…</p>
+      </div>
+    </section>
+    <div id="trip" hidden></div>
+    <details id="manage" class="frame disclosure manage" hidden>
+      <summary>Update the trip guide</summary>
+      <div class="disclosure-body">
+        <p>Choose the private export from the trip builder to refresh the itinerary on this site.</p>
+        <input id="payload" type="file" accept=".json,application/json" aria-label="Private trip export">
+        <button id="upload" type="button" class="account-button">Publish update</button>
+        <p id="upload-status" role="status" aria-live="polite"></p>
+      </div>
+    </details>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
