@@ -235,6 +235,36 @@ input[type=checkbox]{accent-color:var(--green);width:1rem;height:1rem;margin:.2r
  .day-actions .day-progress{flex-basis:100%;margin-bottom:.12rem}
 }
 
+/* Stop cards put the photograph, map and booking links next to the instructions. */
+.slot-stops{margin-bottom:.8rem}
+.stop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.stop-card{min-width:0;border:1px solid var(--line);border-radius:.65rem;overflow:hidden;background:#f8faf6}
+.stop-card-copy{padding:.6rem}
+.stop-card h4{margin:.06rem 0 .45rem;font-size:.98rem;line-height:1.2}
+.stop-card .eyebrow{font-size:.64rem;letter-spacing:.08em}
+.stop-photo{position:relative;height:clamp(138px,25vw,220px);background:#395849}
+.stop-photo img{object-position:50% 46%}
+.stop-photo figcaption{font-size:.64rem;right:.35rem;bottom:.35rem}
+.stop-photo:has(img.failed){height:auto;background:transparent;padding:.2rem .55rem 0}
+.stop-photo:has(img.failed) img{display:none}
+.stop-photo:has(img.failed) figcaption{position:static;max-width:none;background:none;color:var(--muted);padding:0}
+.slot-map-links{margin-top:.4rem}
+.stop-map-link{background:#e7f0e7}
+.route-pin-map[open] .disclosure-body{padding:.55rem}
+.pin-map-canvas{height:clamp(280px,48vw,450px);background:#d9e8e2;border:1px solid #b8cdc0;border-radius:.55rem;isolation:isolate}
+.pin-map-panel .map-status{margin:.55rem .2rem}
+.pin-chain{list-style:none;margin:.65rem 0 0;padding:0!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .7rem}
+.pin-chain li{margin:0!important;padding:.35rem 0;border-bottom:1px solid var(--line)}
+.map-pin-link{display:grid;grid-template-columns:1.7rem minmax(0,1fr) auto;align-items:center;gap:.42rem;text-decoration:none;font-size:.84rem;font-weight:650;min-height:37px}
+.pin-number{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--green);color:white;font-size:.68rem;font-weight:800}
+.leaflet-google-pin{display:grid;place-items:center;width:30px;height:32px;background:#174f3c;border:2px solid white;border-radius:50% 50% 50% .28rem;transform:rotate(-8deg);box-shadow:0 1px 5px #162c25a0;color:#fff!important;font-size:11px;font-weight:800;text-decoration:none}
+.leaflet-google-pin:focus-visible,.leaflet-google-pin:hover{background:#835120;outline:2px solid white;outline-offset:1px}
+@media(max-width:690px){
+ .stop-grid,.pin-chain{grid-template-columns:1fr}
+ .stop-photo{height:clamp(145px,46vw,210px)}
+ .pin-map-canvas{height:300px}
+}
+
 .account-gate{background:radial-gradient(ellipse at 90% 20%,#536e58,#193d2f 62%,#142e25);color:white;min-height:calc(100svh - 65px);display:grid;align-items:center;padding:4rem 0}
 .account-gate h1{font-size:clamp(3.75rem,12vw,8.5rem);margin:.45rem 0 .7rem}
 .account-gate .eyebrow{color:#f1d6a4}

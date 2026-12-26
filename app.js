@@ -1,4 +1,4 @@
-import { mountGuide } from './guide.js?v=2';
+import { mountGuide } from './guide.js?v=3';
 
 const signIn = document.querySelector('#sign-in');
 const signOutButton = document.querySelector('#sign-out');

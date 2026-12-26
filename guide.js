@@ -56,6 +56,7 @@ export function mountGuide(uid, signal) {
   }, { signal });
   window.addEventListener('hashchange', () => selectDate(location.hash), { signal });
   renderDays();
+  mountPinMaps(guide, signal);
 
   for (const image of guide.querySelectorAll('img')) {
     const fail = () => image.classList.add('failed');
@@ -135,4 +136,67 @@ export function mountGuide(uid, signal) {
   }
 
   updateBudget();
+}
+
+function mountPinMaps(guide, signal) {
+  const maps = new Map();
+  const leaflet = globalThis.L;
+  const overview = guide.querySelector('#maps .route-pin-map');
+
+  function draw(panel) {
+    if (!panel.open || !panel.isConnected) return;
+    if (maps.has(panel)) {
+      maps.get(panel).invalidateSize({ pan: false });
+      return;
+    }
+    const canvas = panel.querySelector('.pin-map-canvas');
+    if (!canvas) return;
+    if (!leaflet) {
+      canvas.hidden = true;
+      panel.querySelector('.map-status').textContent = 'The map could not load. Use the numbered Google Maps links below.';
+      return;
+    }
+    const places = [...panel.querySelectorAll('.map-pin-link[data-lat][data-lon]')];
+    if (!places.length) return;
+
+    const map = leaflet.map(canvas, { scrollWheelZoom: false, maxZoom: 19 });
+    maps.set(panel, map);
+    leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      referrerPolicy: 'origin',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+    }).addTo(map);
+    const coordinates = [];
+    for (const place of places) {
+      const label = place.children[1].textContent;
+      const coords = [Number(place.dataset.lat), Number(place.dataset.lon)];
+      const anchor = document.createElement('a');
+      anchor.href = place.href;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      anchor.className = 'leaflet-google-pin';
+      anchor.title = label + ' · Google Maps';
+      anchor.setAttribute('aria-label', 'Open ' + label + ' in Google Maps');
+      anchor.textContent = place.firstElementChild.textContent;
+      leaflet.DomEvent.disableClickPropagation(anchor);
+      const icon = leaflet.divIcon({ html: anchor, className: 'leaflet-pin-shell', iconSize: [30, 36], iconAnchor: [15, 36] });
+      leaflet.marker(coords, { icon, keyboard: false }).addTo(map);
+      coordinates.push(coords);
+    }
+    if (coordinates.length === 1) map.setView(coordinates[0], 15);
+    else map.fitBounds(coordinates, { padding: [28, 30], maxZoom: 16 });
+  }
+
+  for (const panel of guide.querySelectorAll('.route-pin-map')) {
+    panel.addEventListener('toggle', () => draw(panel), { signal });
+    if (panel.open) draw(panel);
+  }
+  function showOverview() {
+    if (location.hash === '#maps' && overview) overview.open = true;
+  }
+  window.addEventListener('hashchange', showOverview, { signal });
+  signal?.addEventListener('abort', () => {
+    for (const map of maps.values()) map.remove();
+  }, { once: true });
+  showOverview();
 }
