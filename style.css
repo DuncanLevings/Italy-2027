@@ -367,3 +367,21 @@ input[type=checkbox]{accent-color:var(--green);width:1rem;height:1rem;margin:.2r
 .entrance-reference img { display: block; width: 100%; height: auto; border-radius: .4rem; }
 .entrance-reference figcaption { margin-top: .3rem; font-size: .83rem; }
 
+/* Full itinerary saved in this browser. */
+.saved-banner {
+  margin-block: .75rem;
+  padding: .65rem .85rem;
+  border: 1px solid #cfab72;
+  border-radius: .55rem;
+  background: #fff7e8;
+  color: #473118;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+}
+.saved-banner p { margin: 0 auto 0 0; font-weight: 700; }
+.saved-banner .chip, .offline-controls .chip { min-height: 44px; }
+.offline-controls { margin: .7rem 0 1rem; padding: .8rem; border: 1px solid #a0b9a7; border-radius: .55rem; background: #eef5ef; }
+.offline-controls h4 { margin: 0 0 .45rem; font-size: 1.08rem; }
+.saved-trip .day-photos, .saved-trip .stop-photo, .saved-trip .entrance-reference figure, .saved-trip .hero-photo { display: none; }

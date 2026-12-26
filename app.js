@@ -1,4 +1,5 @@
-import { mountGuide } from './guide.js?v=6';
+import { mountGuide } from './guide.js?v=7';
+import { prepareOfflineReader, removeSavedGuide, savedGuide, storeGuide } from './offline.js?v=1';
 
 const signIn = document.querySelector('#sign-in');
 const signOutButton = document.querySelector('#sign-out');
@@ -11,6 +12,13 @@ const manage = document.querySelector('#manage');
 const payload = document.querySelector('#payload');
 const upload = document.querySelector('#upload');
 const uploadStatus = document.querySelector('#upload-status');
+const offlineControls = document.querySelector('#offline-controls');
+const offlineStatus = document.querySelector('#offline-status');
+const saveOffline = document.querySelector('#save-full-guide');
+const removeOffline = document.querySelector('#remove-full-guide');
+const openSaved = document.querySelector('#open-saved');
+const savedBanner = document.querySelector('#saved-banner');
+const savedDate = document.querySelector('#saved-date');
 const maxBytes = 920000;
 
 let auth;
@@ -20,10 +28,12 @@ let access;
 let record;
 let sessionVersion = 0;
 let mounted;
+let liveGuide;
 
 function clearGuide() {
   mounted?.abort();
   mounted = undefined;
+  liveGuide = undefined;
   trip.replaceChildren();
   trip.hidden = true;
   tripNav.hidden = true;
@@ -32,6 +42,8 @@ function clearGuide() {
   payload.value = '';
   uploadStatus.textContent = '';
   gate.hidden = false;
+  savedBanner.hidden = true;
+  openSaved.hidden = true;
 }
 
 function readPayload(value) {
@@ -63,16 +75,96 @@ function readPayload(value) {
   return content;
 }
 
-function render(value, user) {
+function render(value, uid, { offline = false } = {}) {
   const content = readPayload(value);
   mounted?.abort();
   mounted = new AbortController();
   trip.replaceChildren(content);
+  trip.classList.toggle('saved-trip', offline);
   gate.hidden = true;
   trip.hidden = false;
   tripNav.hidden = false;
-  mountGuide(user.uid, mounted.signal);
+  const offlineCard = trip.querySelector('#offline-card');
+  if (offlineCard?.querySelector('h3')) {
+    offlineCard.querySelector('h3').after(offlineControls);
+    const copy = savedGuide();
+    offlineControls.hidden = false;
+    saveOffline.hidden = offline;
+    removeOffline.hidden = copy?.uid !== uid;
+    offlineStatus.textContent = copy?.uid === uid
+      ? 'Saved on this device. Open the guide here again to use it offline.' : '';
+  }
+  mountGuide(uid, mounted.signal, { offline });
 }
+
+function openOfflineGuide() {
+  const copy = savedGuide();
+  if (!copy || (auth?.currentUser && auth.currentUser.uid !== copy.uid)) return false;
+  try {
+    clearGuide();
+    render(copy, copy.uid, { offline: true });
+    signOutButton.hidden = true;
+    savedDate.textContent = 'Offline guide · saved ' + new Date(copy.savedAt).toLocaleString([], {
+      dateStyle: 'medium', timeStyle: 'short',
+    });
+    savedBanner.hidden = false;
+    return true;
+  } catch {
+    removeSavedGuide();
+    clearGuide();
+    return false;
+  }
+}
+
+function renderLiveGuide(value, user) {
+  const copy = savedGuide();
+  if (copy?.uid === user.uid) {
+    try {
+      storeGuide(value, user.uid, readPayload(value));
+    } catch {
+      // A successful online read still opens when the device cannot refresh storage.
+    }
+  }
+  render(value, user.uid);
+  liveGuide = { value, uid: user.uid };
+}
+
+saveOffline.addEventListener('click', async () => {
+  const guide = liveGuide;
+  if (!guide) return;
+  saveOffline.disabled = true;
+  offlineStatus.textContent = 'Saving the full guide…';
+  try {
+    await prepareOfflineReader();
+    if (liveGuide !== guide) return;
+    storeGuide(guide.value, guide.uid, readPayload(guide.value));
+    removeOffline.hidden = false;
+    offlineStatus.textContent = 'Saved. Try opening the guide again in airplane mode on this phone.';
+  } catch {
+    if (liveGuide === guide) offlineStatus.textContent = 'Could not save the guide. Check your connection and browser storage, then try again.';
+  } finally {
+    saveOffline.disabled = false;
+  }
+});
+
+removeOffline.addEventListener('click', () => {
+  if (!removeSavedGuide()) {
+    offlineStatus.textContent = 'Could not remove the saved guide. Clear this site’s data in browser settings.';
+    return;
+  }
+  if (!savedBanner.hidden) {
+    clearGuide();
+    status.textContent = 'Saved guide removed. Reconnect and reload to open the live guide.';
+    return;
+  }
+  removeOffline.hidden = true;
+  offlineStatus.textContent = 'Saved guide removed from this device.';
+});
+
+openSaved.addEventListener('click', () => {
+  if (!openOfflineGuide()) status.textContent = 'No saved guide is available on this device.';
+});
+document.querySelector('#reload-live').addEventListener('click', () => window.location.reload());
 
 async function openTrip(user) {
   const version = ++sessionVersion;
@@ -81,9 +173,11 @@ async function openTrip(user) {
   signOutButton.hidden = !user;
   retry.hidden = true;
   if (!user) {
+    removeSavedGuide();
     status.textContent = '';
     return;
   }
+  if (savedGuide()?.uid !== user.uid) removeSavedGuide();
 
   status.textContent = 'Checking access…';
   try {
@@ -92,17 +186,23 @@ async function openTrip(user) {
     if (version !== sessionVersion) return;
     manage.hidden = false;
     if (!snapshot.exists()) {
+      removeSavedGuide();
       status.textContent = 'The trip guide is ready for its first update. Open “Update the trip guide” below.';
       return;
     }
-    render(snapshot.data(), user);
+    renderLiveGuide(snapshot.data(), user);
   } catch (error) {
     if (version !== sessionVersion) return;
-    if (error.code === 'permission-denied') {
+    if (error.code === 'permission-denied' || error.code === 'unauthenticated') {
+      removeSavedGuide();
       status.textContent = 'This Google account has no trip access. Sign out and choose the approved account.';
     } else {
       status.textContent = 'The guide could not open. Check your connection and try again.';
       retry.hidden = false;
+      if (['unavailable', 'deadline-exceeded'].includes(error.code)) {
+        openSaved.hidden = savedGuide()?.uid !== user.uid;
+        if (!navigator.onLine && !openSaved.hidden) openOfflineGuide();
+      }
     }
   }
 }
@@ -125,7 +225,7 @@ upload.addEventListener('click', async () => {
     if (version !== sessionVersion) return;
     await saveFromClient(record, { format: data.format, html: data.html });
     if (version !== sessionVersion) return;
-    render(data, user);
+    renderLiveGuide(data, user);
     payload.value = '';
     uploadStatus.textContent = 'Guide updated.';
   } catch {
@@ -179,6 +279,8 @@ async function initialize() {
       }
     });
     signOutButton.addEventListener('click', async () => {
+      ++sessionVersion;
+      removeSavedGuide();
       clearGuide();
       try {
         await users.signOut(auth);
@@ -188,9 +290,14 @@ async function initialize() {
     });
     retry.addEventListener('click', () => openTrip(auth.currentUser));
     users.onAuthStateChanged(auth, openTrip);
-  } catch {
+  } catch (error) {
     status.textContent = 'Sign-in could not start. Reload the page when you have a connection.';
+    if (error instanceof TypeError || !navigator.onLine) openSaved.hidden = !savedGuide();
   }
 }
 
-initialize();
+if (navigator.onLine) {
+  initialize();
+} else if (!openOfflineGuide()) {
+  status.textContent = 'No offline copy is saved here. Reconnect and reload to sign in and save the full guide.';
+}

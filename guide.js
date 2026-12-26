@@ -1,9 +1,9 @@
-export function mountGuide(uid, signal) {
+export function mountGuide(uid, signal, { offline = false } = {}) {
   const guide = document.querySelector('#trip, #main');
   const days = [...guide.querySelectorAll('.days > .day[id]')];
   mountDirections(guide);
   mountOfflineCard(guide, signal);
-  const refreshMaps = mountPinMaps(guide, signal);
+  const refreshMaps = mountPinMaps(guide, signal, offline);
   mountNavigation(guide, days, refreshMaps, signal);
   const storageKey = uid ? 'italy-private/' + uid + '/' : 'italy-2027-guide/';
   const formatCAD = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -235,9 +235,9 @@ function mountNavigation(guide, days, refreshMaps, signal) {
   showRoute();
 }
 
-function mountPinMaps(guide, signal) {
+function mountPinMaps(guide, signal, offline) {
   const maps = new Map();
-  const leaflet = globalThis.L;
+  const leaflet = offline ? null : globalThis.L;
   const overview = guide.querySelector('#maps .route-pin-map');
 
   function draw(panel) {
@@ -250,7 +250,9 @@ function mountPinMaps(guide, signal) {
     if (!canvas) return;
     if (!leaflet) {
       canvas.hidden = true;
-      panel.querySelector('.map-status').textContent = 'The map could not load. Use the numbered Google Maps links below.';
+      panel.querySelector('.map-status').textContent = offline
+        ? 'Live maps need a connection. Place names and route diagrams are available offline.'
+        : 'The map could not load. Use the numbered Google Maps links below.';
       return;
     }
     const places = [...panel.querySelectorAll('.map-pin-link[data-lat][data-lon]')];

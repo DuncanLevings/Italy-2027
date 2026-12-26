@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://accounts.google.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://accounts.google.com; base-uri 'none'; object-src 'none'; form-action 'none'">
   <link rel="stylesheet" href="./vendor/leaflet.css">
-  <link rel="stylesheet" href="./style.css?v=8">
+  <link rel="stylesheet" href="./style.css?v=9">
   <title>Italy 2027</title>
 </head>
 <body>
@@ -29,10 +29,26 @@
         <p class="gate-note">Use the approved Google account to open the trip.</p>
         <button id="sign-in" type="button" class="button primary" disabled>Continue with Google</button>
         <button id="retry" type="button" class="button ghost" hidden>Try again</button>
+        <button id="open-saved" type="button" class="button ghost" hidden>Open saved guide</button>
         <p id="account-status" role="status" aria-live="polite">Connecting to sign-in…</p>
       </div>
     </section>
+    <aside id="saved-banner" class="frame saved-banner" aria-label="Offline guide" hidden>
+      <p id="saved-date"></p>
+      <a href="#offline-card" class="chip">Offline options</a>
+      <button id="reload-live" type="button" class="chip">Open live guide</button>
+    </aside>
     <div id="trip" hidden></div>
+    <section id="offline-controls" class="offline-controls" aria-labelledby="offline-heading" hidden>
+      <h4 id="offline-heading">Full guide on this phone</h4>
+      <p>Save all days, steps and backups here while connected. The directions links and live maps need a connection. Save tickets separately.</p>
+      <p>The saved guide contains private trip details. Use your own phone or browser.</p>
+      <div class="chips">
+        <button id="save-full-guide" type="button" class="chip">Save full guide offline</button>
+        <button id="remove-full-guide" type="button" class="chip" hidden>Remove saved guide</button>
+      </div>
+      <p id="offline-status" role="status" aria-live="polite"></p>
+    </section>
     <details id="manage" class="frame disclosure manage" hidden>
       <summary>Update the trip guide</summary>
       <div class="disclosure-body">
@@ -44,6 +60,6 @@
     </details>
   </main>
   <script defer src="./vendor/leaflet.js"></script>
-  <script type="module" src="./app.js?v=7"></script>
+  <script type="module" src="./app.js?v=8"></script>
 </body>
 </html>
