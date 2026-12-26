@@ -11,7 +11,7 @@ const manage = document.querySelector('#manage');
 const payload = document.querySelector('#payload');
 const upload = document.querySelector('#upload');
 const uploadStatus = document.querySelector('#upload-status');
-const maxBytes = 850000;
+const maxBytes = 920000;
 
 let auth;
 let readFromServer;
