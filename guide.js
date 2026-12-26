@@ -1,6 +1,7 @@
 export function mountGuide(uid, signal) {
   const guide = document.querySelector('#trip, #main');
   const days = [...guide.querySelectorAll('.days > .day[id]')];
+  mountDirections(guide);
   const refreshMaps = mountPinMaps(guide, signal);
   mountNavigation(guide, days, refreshMaps, signal);
   const storageKey = uid ? 'italy-private/' + uid + '/' : 'italy-2027-guide/';
@@ -85,6 +86,39 @@ export function mountGuide(uid, signal) {
   }
 
   updateBudget();
+}
+
+function mountDirections(guide) {
+  const catalog = guide.querySelector('[data-route-catalog]');
+  if (!catalog) return;
+  const { places, legs } = JSON.parse(catalog.dataset.routeCatalog);
+  const modes = { walking: 'Walk', driving: 'Drive', transit: 'Transit' };
+  for (const panel of guide.querySelectorAll('[data-directions]')) {
+    const heading = document.createElement('p');
+    heading.className = 'route-links-label';
+    heading.textContent = 'Google Maps directions';
+    const links = document.createElement('ul');
+    links.className = 'route-links';
+    for (const id of panel.dataset.directions.split(',')) {
+      const [mode, origin, destination] = legs[Number(id)];
+      const [fromLabel, fromQuery] = places[origin];
+      const [toLabel, toQuery] = places[destination];
+      const url = new URL('https://www.google.com/maps/dir/');
+      url.search = new URLSearchParams({ api: '1', origin: fromQuery, destination: toQuery, travelmode: mode });
+      const item = document.createElement('li');
+      const anchor = document.createElement('a');
+      anchor.href = url.href;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      anchor.textContent = fromLabel + ' → ' + toLabel;
+      const tag = document.createElement('small');
+      tag.textContent = modes[mode] + ' ↗';
+      anchor.append(tag);
+      item.append(anchor);
+      links.append(item);
+    }
+    panel.replaceChildren(heading, links);
+  }
 }
 
 function mountNavigation(guide, days, refreshMaps, signal) {
