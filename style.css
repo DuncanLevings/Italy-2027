@@ -340,3 +340,30 @@ input[type=checkbox]{accent-color:var(--green);width:1rem;height:1rem;margin:.2r
   .day .route-links a { font-size: .92rem; }
 }
 
+/* Keep planning notes and verified entrance references readable on a phone. */
+.travel-shortcuts .chips { margin: 0; }
+.travel-tools { margin: 1.3rem 0; padding-top: .8rem; border-top: 1px solid var(--line); }
+.travel-tools h3 { margin: 0 0 .45rem; }
+.travel-tools p { margin: .5rem 0; }
+#offline-card [data-offline-content] { max-width: 68ch; }
+.travel-tools .chip, .day-prep .chip, .entrance-reference .chip, .travel-shortcuts .chip { min-height: 44px; }
+.confirmation-item > summary, .entrance-reference > summary, .day-prep > summary { min-height: 44px; }
+.confirmation-item label { display: block; font-size: .93rem; font-weight: 650; }
+.confirmation-item textarea {
+  width: 100%;
+  margin: .3rem 0 .65rem;
+  padding: .65rem;
+  border: 1px solid #819887;
+  border-radius: .4rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  resize: vertical;
+}
+.day-prep { border-color: #a0b9a7; }
+.day-prep .notes-list { margin-top: .5rem; }
+.entrance-reference figure { margin: .45rem 0; max-width: 28rem; }
+.entrance-reference img { display: block; width: 100%; height: auto; border-radius: .4rem; }
+.entrance-reference figcaption { margin-top: .3rem; font-size: .83rem; }
+

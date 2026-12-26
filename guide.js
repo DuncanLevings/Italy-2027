@@ -2,6 +2,7 @@ export function mountGuide(uid, signal) {
   const guide = document.querySelector('#trip, #main');
   const days = [...guide.querySelectorAll('.days > .day[id]')];
   mountDirections(guide);
+  mountOfflineCard(guide, signal);
   const refreshMaps = mountPinMaps(guide, signal);
   mountNavigation(guide, days, refreshMaps, signal);
   const storageKey = uid ? 'italy-private/' + uid + '/' : 'italy-2027-guide/';
@@ -86,6 +87,25 @@ export function mountGuide(uid, signal) {
   }
 
   updateBudget();
+}
+
+function mountOfflineCard(guide, signal) {
+  const card = guide.querySelector('#offline-card');
+  const save = card?.querySelector('[data-save-offline]');
+  if (!save) return;
+  save.hidden = false;
+  save.addEventListener('click', () => {
+    const paragraphs = [...card.querySelectorAll('[data-offline-content] p')];
+    const text = ['Italy 2027 · Offline travel card', ...paragraphs.map((paragraph) => paragraph.textContent.trim())].join('\n\n');
+    const url = URL.createObjectURL(new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' }));
+    const file = document.createElement('a');
+    file.href = url;
+    file.download = 'Italy-2027-offline-travel-card.txt';
+    document.body.append(file);
+    file.click();
+    file.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }, { signal });
 }
 
 function mountDirections(guide) {
