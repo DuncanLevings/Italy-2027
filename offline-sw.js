@@ -1,10 +1,10 @@
 const cachePrefix = 'italy-2027-shell-';
-const cacheName = cachePrefix + '2';
+const cacheName = cachePrefix + '3';
 const resolve = (path) => new URL(path, self.registration.scope).href;
 const shell = resolve('index.html');
 const assets = new Set([
   shell,
-  resolve('style.css?v=10'),
+  resolve('style.css?v=11'),
   resolve('app.js?v=8'),
   resolve('guide.js?v=7'),
   resolve('offline.js?v=1'),
