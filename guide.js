@@ -1,62 +1,11 @@
 export function mountGuide(uid, signal) {
-  const guide = document.querySelector('#trip') ?? document;
-  const search = guide.querySelector('#search');
-  const segmentFilter = guide.querySelector('#segment-filter');
-  const results = guide.querySelector('#results');
+  const guide = document.querySelector('#trip, #main');
   const days = [...guide.querySelectorAll('.days > .day[id]')];
-  const searchableDays = days.map((day) => day.textContent.toLocaleLowerCase());
-  const calendarLinks = [...guide.querySelectorAll('.date-bar a')];
+  const refreshMaps = mountPinMaps(guide, signal);
+  mountNavigation(guide, days, refreshMaps, signal);
   const storageKey = uid ? 'italy-private/' + uid + '/' : 'italy-2027-guide/';
   const formatCAD = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
   let storageAvailable = true;
-  let active = days.findIndex((day) => '#' + day.id === location.hash);
-  if (active < 0) active = 0;
-
-  function renderDays() {
-    const terms = search.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    const segment = segmentFilter.value;
-    const matches = days.map((day, i) =>
-      (!segment || day.dataset.segments.split(' ').includes(segment)) &&
-      terms.every((term) => searchableDays[i].includes(term)));
-    if (!matches[active]) active = matches.indexOf(true);
-    days.forEach((day, i) => {
-      day.hidden = i !== active;
-      calendarLinks[i].hidden = !matches[i];
-      if (i === active) calendarLinks[i].setAttribute('aria-current', 'date');
-      else calendarLinks[i].removeAttribute('aria-current');
-    });
-    const count = matches.filter(Boolean).length;
-    results.textContent = count
-      ? (terms.length || segment ? count + (count === 1 ? ' matching day' : ' matching days') : 'Select a date to see that day’s plan.')
-      : 'No matching days.';
-  }
-
-  function selectDate(hash) {
-    const next = days.findIndex((day) => '#' + day.id === hash);
-    if (next < 0) return;
-    if (calendarLinks[next].hidden) {
-      search.value = '';
-      segmentFilter.value = '';
-    }
-    active = next;
-    renderDays();
-  }
-
-  search.addEventListener('input', renderDays);
-  segmentFilter.addEventListener('change', renderDays);
-  guide.querySelector('#clear').addEventListener('click', () => {
-    search.value = '';
-    segmentFilter.value = '';
-    renderDays();
-    search.focus();
-  });
-  guide.addEventListener('click', (event) => {
-    const anchor = event.target.closest('a[href^="#day-"]');
-    if (anchor) selectDate(anchor.hash);
-  }, { signal });
-  window.addEventListener('hashchange', () => selectDate(location.hash), { signal });
-  renderDays();
-  mountPinMaps(guide, signal);
 
   for (const image of guide.querySelectorAll('img')) {
     const fail = () => image.classList.add('failed');
@@ -138,13 +87,107 @@ export function mountGuide(uid, signal) {
   updateBudget();
 }
 
+function mountNavigation(guide, days, refreshMaps, signal) {
+  const pages = [...guide.querySelectorAll('#overview, #days, #stays, #maps, #booking, #budget')];
+  const itinerary = guide.querySelector('#days');
+  const calendar = guide.querySelector('.date-bar');
+  const results = guide.querySelector('#results');
+  const search = guide.querySelector('#search');
+  const segmentFilter = guide.querySelector('#segment-filter');
+  const dateLinks = [...calendar.querySelectorAll('a')];
+  const searchText = days.map((day) => day.textContent.toLocaleLowerCase());
+  const dateControls = [...itinerary.children].filter((child) => !child.matches('.days'));
+  const overviewBar = guide.querySelector('.overview-bar');
+  const manage = document.querySelector('#manage');
+  const nav = document.querySelector('#trip-nav') ?? document.querySelector('.top nav');
+  const navLinks = [...nav.querySelectorAll('a')];
+  let current;
+
+  results.after(calendar);
+  days.forEach((day, index) => {
+    const title = day.querySelector('.day-title h3').textContent;
+    const link = dateLinks[index];
+    const label = document.createElement('span');
+    label.className = 'date-plan';
+    label.textContent = title;
+    link.append(label);
+    link.setAttribute('aria-label', link.getAttribute('aria-label') + ' · ' + title);
+
+    const back = document.createElement('a');
+    back.className = 'chip calendar-back';
+    back.href = '#days';
+    back.textContent = '← All dates';
+    day.prepend(back);
+  });
+
+  function filterDates() {
+    const terms = search.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const segment = segmentFilter.value;
+    let count = 0;
+    days.forEach((day, index) => {
+      const match = (!segment || day.dataset.segments.split(' ').includes(segment))
+        && terms.every((term) => searchText[index].includes(term));
+      dateLinks[index].hidden = !match;
+      if (match) count++;
+    });
+    results.textContent = count === 0 ? 'No matching days.' : terms.length || segment
+      ? count + (count === 1 ? ' matching day' : ' matching days') : 'Choose a date.';
+  }
+
+  function showRoute({ focus = false } = {}) {
+    const anchor = document.getElementById(location.hash.slice(1));
+    const page = pages.find((section) => section.contains(anchor)) ?? itinerary;
+    const day = days.find((entry) => entry.contains(anchor));
+    for (const section of pages) section.hidden = section !== page;
+    overviewBar.hidden = page.id !== 'overview';
+    if (manage) manage.hidden = page.id !== 'overview';
+    for (const control of dateControls) control.hidden = Boolean(day);
+    for (const entry of days) entry.hidden = entry !== day;
+    itinerary.querySelector('.days').hidden = !day;
+    for (const link of navLinks) {
+      if (link.hash === '#' + page.id) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+
+    current = day ?? page;
+    const destination = page.contains(anchor) ? anchor : current;
+    for (let node = destination; node !== page; node = node.parentElement) {
+      if (node instanceof HTMLDetailsElement) node.open = true;
+    }
+    refreshMaps(current);
+    if (focus) {
+      const heading = current.querySelector('h1, h2, h3');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    if (focus || current !== destination) destination.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+
+  search.addEventListener('input', filterDates);
+  segmentFilter.addEventListener('change', filterDates);
+  guide.querySelector('#clear').addEventListener('click', () => {
+    search.value = '';
+    segmentFilter.value = '';
+    filterDates();
+    search.focus();
+  });
+  window.addEventListener('hashchange', () => showRoute({ focus: true }), { signal });
+  document.querySelector('.skip')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    showRoute({ focus: true });
+  }, { signal });
+  guide.classList.add('trip-views');
+  filterDates();
+  showRoute();
+}
+
 function mountPinMaps(guide, signal) {
   const maps = new Map();
   const leaflet = globalThis.L;
   const overview = guide.querySelector('#maps .route-pin-map');
 
   function draw(panel) {
-    if (!panel.open || !panel.isConnected) return;
+    if (!panel.open || !panel.isConnected || panel.closest('[hidden]')) return;
     if (maps.has(panel)) {
       maps.get(panel).invalidateSize({ pan: false });
       return;
@@ -191,12 +234,11 @@ function mountPinMaps(guide, signal) {
     panel.addEventListener('toggle', () => draw(panel), { signal });
     if (panel.open) draw(panel);
   }
-  function showOverview() {
-    if (location.hash === '#maps' && overview) overview.open = true;
-  }
-  window.addEventListener('hashchange', showOverview, { signal });
   signal?.addEventListener('abort', () => {
     for (const map of maps.values()) map.remove();
   }, { once: true });
-  showOverview();
+  return (view) => {
+    if (view.id === 'maps' && location.hash === '#maps' && overview) overview.open = true;
+    for (const panel of view.querySelectorAll('.route-pin-map[open]')) draw(panel);
+  };
 }

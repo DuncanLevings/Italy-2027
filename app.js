@@ -1,4 +1,4 @@
-import { mountGuide } from './guide.js?v=3';
+import { mountGuide } from './guide.js?v=4';
 
 const signIn = document.querySelector('#sign-in');
 const signOutButton = document.querySelector('#sign-out');
@@ -72,8 +72,6 @@ function render(value, user) {
   trip.hidden = false;
   tripNav.hidden = false;
   mountGuide(user.uid, mounted.signal);
-  const anchor = location.hash && document.getElementById(location.hash.slice(1));
-  if (anchor) anchor.scrollIntoView();
 }
 
 async function openTrip(user) {

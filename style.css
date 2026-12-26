@@ -259,11 +259,19 @@ input[type=checkbox]{accent-color:var(--green);width:1rem;height:1rem;margin:.2r
 .pin-number{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--green);color:white;font-size:.68rem;font-weight:800}
 .leaflet-google-pin{display:grid;place-items:center;width:30px;height:32px;background:#174f3c;border:2px solid white;border-radius:50% 50% 50% .28rem;transform:rotate(-8deg);box-shadow:0 1px 5px #162c25a0;color:#fff!important;font-size:11px;font-weight:800;text-decoration:none}
 .leaflet-google-pin:focus-visible,.leaflet-google-pin:hover{background:#835120;outline:2px solid white;outline-offset:1px}
+.trip-views .page-section{margin:clamp(1.2rem,4vw,2.8rem) 0 2.3rem}
+.trip-views .date-bar{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:.15rem 0 0;overflow:visible}
+.trip-views .date-bar a{grid-template-columns:3.3rem minmax(0,1fr);grid-template-rows:repeat(3,auto);align-content:center;padding:.55rem .75rem;text-align:center;min-height:72px}
+.trip-views .date-bar a .date-plan{grid-area:1/2/4/3;align-self:center;justify-self:start;text-align:left;color:var(--ink);font-size:.93rem;font-weight:700;line-height:1.3}
+.calendar-back{display:inline-flex;align-items:center;min-height:38px;margin-bottom:.6rem}
+.top nav a[aria-current="page"]{font-weight:800;text-underline-offset:.3em}
+@media(max-width:940px){.trip-views .date-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:690px){
  .stop-grid,.pin-chain{grid-template-columns:1fr}
  .stop-photo{height:clamp(145px,46vw,210px)}
  .pin-map-canvas{height:300px}
 }
+@media(max-width:510px){.trip-views .date-bar{grid-template-columns:1fr}}
 
 .account-gate{background:radial-gradient(ellipse at 90% 20%,#536e58,#193d2f 62%,#142e25);color:white;min-height:calc(100svh - 65px);display:grid;align-items:center;padding:4rem 0}
 .account-gate h1{font-size:clamp(3.75rem,12vw,8.5rem);margin:.45rem 0 .7rem}
